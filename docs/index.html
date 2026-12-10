@@ -20,18 +20,19 @@
     font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     display:flex;flex-direction:column;align-items:center;padding:32px 20px 64px;
   }
+  .wrap{width:100%;max-width:640px}
   .title-row{
-  display:flex;justify-content:center;align-items:center;gap:14px;
-  margin:.2em 0 .1em;
-}
-h1{font-size:2rem;margin:0;letter-spacing:.5px;text-align:center}
-h1 .pig{filter:saturate(1.1)}
-.eyes{height:40px;width:auto;display:block}
-.tag{color:var(--muted);margin:0 0 28px;text-align:center}
+    display:flex;justify-content:center;align-items:center;gap:14px;
+    margin:.2em 0 .1em;
+  }
+  h1{font-size:2rem;margin:0;letter-spacing:.5px;text-align:center}
+  h1 .pig{filter:saturate(1.1)}
+  .eyes{height:40px;width:auto;display:block}
+  .tag{color:var(--muted);margin:0 0 28px;text-align:center}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 20px}
   .card h2{margin:0 0 12px;font-size:1.05rem;color:var(--accent2);text-transform:uppercase;letter-spacing:1px}
-  ol{margin:0;padding-left:1.2em}
-  ol li{margin:.35em 0}
+  ol,ul{margin:0;padding-left:1.2em}
+  ol li,ul li{margin:.35em 0}
   .flash{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px}
   esp-web-install-button{--esp-tools-button-color:#12100f;--esp-tools-button-text-color:#12100f}
   button.installBtn{
@@ -39,77 +40,169 @@ h1 .pig{filter:saturate(1.1)}
     font:600 1.05rem/1 inherit;padding:16px 28px;cursor:pointer;
   }
   button.installBtn:hover{filter:brightness(1.05)}
-  .note{color:var(--muted);font-size:.9rem}
+  .note{color:var(--muted);font-size:.9rem;text-align:center}
   .unsupported{color:var(--accent);font-weight:600}
   code{background:#000;padding:1px 6px;border-radius:5px;color:var(--accent2);font-size:.9em}
   a{color:var(--accent2)}
   .foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:8px}
   hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
+  /* Device picker */
+  .picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+  .dev{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;color:var(--ink);cursor:pointer;text-align:left;font:inherit;
+  }
+  .dev b{display:block;font-size:1.02rem}
+  .dev span{display:block;color:var(--muted);font-size:.85rem;margin-top:2px}
+  .dev:hover{border-color:var(--accent)}
+  .dev[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .dev[aria-selected="true"] b{color:var(--accent)}
+  .dev .badge{
+    display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.5px;
+    color:#12100f;background:var(--accent2);border-radius:6px;padding:1px 6px;margin-left:6px;
+    vertical-align:middle;
+  }
+  .panel[hidden]{display:none}
+  @media (max-width:480px){ .picker{grid-template-columns:1fr} }
+
   .social{display:flex;justify-content:center;margin:8px 0 16px}
-.ig{
-  display:inline-flex;flex-direction:column;align-items:center;gap:8px;
-  background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:14px 22px;color:var(--ink);text-decoration:none;font-weight:600;
-  text-align:center;
-}
-.ig:hover{border-color:var(--accent)}
-.ig img{height:128px;width:auto;display:block}
+  .ig{
+    display:inline-flex;flex-direction:column;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 22px;color:var(--ink);text-decoration:none;font-weight:600;
+    text-align:center;
+  }
+  .ig:hover{border-color:var(--accent)}
+  .ig img{height:128px;width:auto;display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="title-row">
-  <h1><span class="pig">🐷</span> MochiNet</h1>
-  <img class="eyes" src="./mochi-eyes.svg" alt="">
-</div>
-  <p class="tag">ESP32-S3 wardriving companion + Piglet mesh Core. Flash it right from your browser.</p>
+    <h1><span class="pig">🐷</span> MochiNet</h1>
+    <img class="eyes" src="./mochi-eyes.svg" alt="">
+  </div>
+  <p class="tag">Mochi firmware for your devices. Pick a device, then flash it right from your browser.</p>
 
-  <div class="card flash">
-    <esp-web-install-button manifest="./manifest-mochi.json">
-      <button class="installBtn" slot="activate">Install MochiNet (LOLIN S3 Mini)</button>
-      <span slot="unsupported" class="unsupported">
-        Your browser can't flash here — use desktop <b>Chrome</b>, <b>Edge</b>, or <b>Opera</b>.
-      </span>
-      <span slot="not-allowed" class="unsupported">
-        This page must be served over HTTPS (or localhost) to flash.
-      </span>
-    </esp-web-install-button>
-    <span class="note">Project still in ALPHA...</span>
+  <!-- ===== Device picker ===== -->
+  <div class="picker" role="tablist" aria-label="Select device">
+    <button class="dev" role="tab" id="tab-mochinet" aria-controls="panel-mochinet" aria-selected="true" data-dev="mochinet">
+      <b>MochiNet S3</b>
+      <span>LOLIN S3 Mini / S3 Super Mini · v1.0.0-alpha</span>
+    </button>
+    <button class="dev" role="tab" id="tab-mochibridge" aria-controls="panel-mochibridge" aria-selected="false" data-dev="mochibridge">
+      <b>MochiBridge <span class="badge">NEW</span></b>
+      <span>M5StickC Plus2 · v0.9.0</span>
+    </button>
   </div>
 
-  <div class="card">
-    <h2>How to flash</h2>
-    <ol>
-      <li>Use a <b>Data</b> USB-C cable (not charge-only) on a desktop running Chrome / Edge / Opera.</li>
-      <li>Plug in the board while holding <b>BOOT</b> and click <b>Install</b> above.</li>
-      <li>Select the board's serial port in the browser dialog and confirm the install.</li>
-      <li>When it finishes, the board reboots into MochiNet. Done. Future updates can be done via Mochi access point (OTA)</li>
-    </ol>
-  </div>
+  <!-- ===== MochiNet S3 ===== -->
+  <section class="panel" id="panel-mochinet" role="tabpanel" aria-labelledby="tab-mochinet">
+    <div class="card flash">
+      <esp-web-install-button manifest="./manifest-mochi.json">
+        <button class="installBtn" slot="activate">Install MochiNet (LOLIN S3 Mini)</button>
+        <span slot="unsupported" class="unsupported">
+          Your browser can't flash here — use desktop <b>Chrome</b>, <b>Edge</b>, or <b>Opera</b>.
+        </span>
+        <span slot="not-allowed" class="unsupported">
+          This page must be served over HTTPS (or localhost) to flash.
+        </span>
+      </esp-web-install-button>
+      <span class="note">ESP32-S3 wardriving companion + Piglet mesh Core. Project still in ALPHA...</span>
+    </div>
 
-  <div class="card">
-    <h2>If the port doesn't appear / install fails</h2>
-    <ol>
-      <li>Try a different cable/port first — charge-only cables are the #1 cause.</li>
-      <li>Put the board in <b>bootloader mode</b> manually: hold <code>BOOT</code>, tap <code>RST</code>, release <code>BOOT</code>, then click Install again.</li>
-      <li>Close the Arduino IDE / any serial monitor holding the port.</li>
-    </ol>
-    <hr>
-    <p class="note">Flashing does not erase your SD card. On first boot MochiNet creates its config;
-    see the project README for wiring and the <code>/wardriver.cfg</code>-style setup.</p>
-  </div>
+    <div class="card">
+      <h2>How to flash</h2>
+      <ol>
+        <li>Use a <b>Data</b> USB-C cable (not charge-only) on a desktop running Chrome / Edge / Opera.</li>
+        <li>Plug in the board while holding <b>BOOT</b> and click <b>Install</b> above.</li>
+        <li>Select the board's serial port in the browser dialog and confirm the install.</li>
+        <li>When it finishes, the board reboots into MochiNet. Done. Future updates can be done via Mochi access point (OTA)</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>If the port doesn't appear / install fails</h2>
+      <ol>
+        <li>Try a different cable/port first — charge-only cables are the #1 cause.</li>
+        <li>Put the board in <b>bootloader mode</b> manually: hold <code>BOOT</code>, tap <code>RST</code>, release <code>BOOT</code>, then click Install again.</li>
+        <li>Close the Arduino IDE / any serial monitor holding the port.</li>
+      </ol>
+      <hr>
+      <p class="note">Flashing does not erase your SD card. On first boot MochiNet creates its config;
+      see the project README for wiring and the <code>/wardriver.cfg</code>-style setup.</p>
+    </div>
+  </section>
+
+  <!-- ===== MochiBridge (M5StickC Plus2) ===== -->
+  <section class="panel" id="panel-mochibridge" role="tabpanel" aria-labelledby="tab-mochibridge" hidden>
+    <div class="card flash">
+      <esp-web-install-button manifest="./manifest-mochibridge.json">
+        <button class="installBtn" slot="activate">Install MochiBridge (M5StickC Plus2)</button>
+        <span slot="unsupported" class="unsupported">
+          Your browser can't flash here — use desktop <b>Chrome</b>, <b>Edge</b>, or <b>Opera</b>.
+        </span>
+        <span slot="not-allowed" class="unsupported">
+          This page must be served over HTTPS (or localhost) to flash.
+        </span>
+      </esp-web-install-button>
+      <span class="note">ESP-NOW → BLE bridge: relays your Piglet / C5 mesh nodes to the Wardrive Go app, with Mochi riding along on the StickC screen.</span>
+    </div>
+
+    <div class="card">
+      <h2>How to flash</h2>
+      <ol>
+        <li>Use a <b>Data</b> USB-C cable (not charge-only) on a desktop running Chrome / Edge / Opera.</li>
+        <li>Plug in the StickC Plus2. <b>No button-holding needed</b> — its USB-serial chip puts it into bootloader mode automatically.</li>
+        <li>Click <b>Install</b> above and pick the StickC's serial port.</li>
+        <li>When asked, choose <b>Erase device</b> if this is the first install (coming from stock UIFlow / another firmware). Skip erase when updating MochiBridge to keep your settings.</li>
+        <li>When it finishes, the Stick reboots into MochiBridge and Mochi wakes up.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>If the port doesn't appear / install fails</h2>
+      <ol>
+        <li>Try a different cable/port first — charge-only cables are the #1 cause.</li>
+        <li>If no port shows up at all, install the <b>WCH CH9102 / CH34x</b> USB-serial driver for your OS, then replug.</li>
+        <li>Make sure the Stick is powered on (side power button, 2 s) — a fully off Plus2 on a weak port may not enumerate.</li>
+        <li>Close the Arduino IDE / M5Burner / any serial monitor holding the port.</li>
+      </ol>
+      <hr>
+      <p class="note">Flashes a full merged image (bootloader + partitions + app, 8 MB layout) for the StickC Plus2 only.
+      Not for the original StickC / StickC Plus — different hardware.</p>
+    </div>
+  </section>
 
   <div class="social">
-  <a class="ig" href="https://www.instagram.com/0sens3/" target="_blank" rel="noopener noreferrer" aria-label="0SENS3 on Instagram">
-    <img src="./0s3nse.svg" alt="">
-    <span>Instagram</span>
-  </a>
-</div>
+    <a class="ig" href="https://www.instagram.com/0sens3/" target="_blank" rel="noopener noreferrer" aria-label="0SENS3 on Instagram">
+      <img src="./0s3nse.svg" alt="">
+      <span>Instagram</span>
+    </a>
+  </div>
 
-  <p class="foot">MochiNet · v1.0.0-alpha · created by 0SENS3. 
+  <p class="foot">MochiNet · v1.0.0-alpha · MochiBridge · v0.9.0 · created by 0SENS3.
   Interoperates with the JCMK / Piglet ESP-NOW node protocol.<br>
   For authorized security testing and education only — only use the WiFi/RF tools on networks and devices you own or have permission to test.</p>
 </div>
+
+<script>
+  // Device picker: show one panel at a time; deep-link with #mochibridge / #mochinet.
+  (function(){
+    const tabs = document.querySelectorAll('.dev');
+    function select(dev, push){
+      tabs.forEach(t => {
+        const on = t.dataset.dev === dev;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        document.getElementById('panel-' + t.dataset.dev).hidden = !on;
+      });
+      if (push) history.replaceState(null, '', '#' + dev);
+    }
+    tabs.forEach(t => t.addEventListener('click', () => select(t.dataset.dev, true)));
+    const h = location.hash.replace('#','');
+    if (h && document.getElementById('panel-' + h)) select(h, false);
+  })();
+</script>
 </body>
 </html>

@@ -66,6 +66,11 @@ confirmed, and LTE-only cameras may never appear.
 Plugin the board while holding **BOOT** press INSTALL in webflasher and select serial com port (verify by hitting **RST** while holding **BOOT** and see new port)
 *Instructions also in Flasher*
 
+**MochiBridge (M5StickC Plus2)** — pick the **MochiBridge** tab in the same
+[flasher](https://0s3nse.github.io/MochiNet/#mochibridge). It turns a StickC Plus2 into an
+ESP-NOW → BLE bridge that relays your Piglet / C5 mesh nodes to the Wardrive Go app. No BOOT
+button needed; choose **Erase device** on first install from stock firmware.
+
 ### Over-the-air (after first flash)
 Open **OTA Update** on the device → join WiFi `MochiNet_OTA` / `mochi1234` →
 browse to `http://192.168.10.2/update` → upload the app-only `MochiNet_ESP32S3.ino.bin`.

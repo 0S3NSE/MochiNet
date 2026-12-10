@@ -1,0 +1,13 @@
+{
+  "name": "MochiBridge (M5StickC Plus2)",
+  "version": "0.9.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "firmware/MochiBridge-v0.9.0-StickCPlus2-merged.bin", "offset": 0 }
+      ]
+    }
+  ]
+}
